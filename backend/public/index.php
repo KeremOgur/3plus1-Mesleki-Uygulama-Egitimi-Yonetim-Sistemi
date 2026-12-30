@@ -5,6 +5,11 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// Render terminates HTTPS at its load balancer.
+if (getenv('RENDER_EXTERNAL_URL') && str_starts_with(getenv('RENDER_EXTERNAL_URL'), 'https://')) {
+    $_SERVER['HTTPS'] = 'on';
+}
+
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;

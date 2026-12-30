@@ -1,0 +1,24 @@
+databases:
+  - name: mueproject-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "18"
+    ipAllowList: []
+
+services:
+  - type: web
+    name: mueproject
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: render-demo
+    repo: https://github.com/KeremOgur/3plus1-Mesleki-Uygulama-Egitimi-Yonetim-Sistemi
+    healthCheckPath: /up
+    dockerCommand: sh /app/backend/render-start.sh
+    envVars:
+      - key: DB_URL
+        fromDatabase:
+          name: mueproject-db
+          property: connectionString
+      - key: MUE_APP_SECRET
+        generateValue: true
