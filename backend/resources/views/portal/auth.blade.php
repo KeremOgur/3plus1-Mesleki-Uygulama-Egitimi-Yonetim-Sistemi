@@ -1,10 +1,10 @@
 @extends('portal.layout')
 @section('title',$mode==='login'?'Giriş':($mode==='forgot'?'Parolamı unuttum':'Parola yenileme'))
-@section('body-class','auth-page')
+@section('body-class','auth-page auth-form-page')
 @section('content')
 <div class="auth-top"><img src="{{ asset('images/firat-logo.png') }}" alt="Fırat Üniversitesi" width="54" height="54"><span>FIRAT ÜNİVERSİTESİ<br><small>Elazığ Organize Sanayi Bölgesi MYO</small></span></div>
-<main id="main" class="auth-shell"><section class="auth-intro"><span class="eyebrow">MESLEKİ UYGULAMA EĞİTİMİ</span><h1>Bilgiden deneyime.<br>Birlikte, bir adım ileri.</h1><p>3+1 eğitim yolculuğunuzu tek bir yerde yönetin. Başvuru, yerleştirme, eğitim ve değerlendirme süreçlerine görevinizle erişin.</p><div class="journey-grid"><div><b>01</b><span>Başvuru ve tercih</span></div><div><b>02</b><span>İşyeri deneyimi</span></div><div><b>03</b><span>Kazanım ve gelişim</span></div></div><div class="institution-note"><i class="bi bi-mortarboard" aria-hidden="true"></i><span>15 hafta · 600 saat işyeri eğitimi<br><strong>Öğrenci, üniversite ve işletme aynı süreçte.</strong></span></div></section>
-<section class="auth-card"><div class="auth-card-heading"><span class="small-mark">MÜE</span><span class="eyebrow">3+1 YÖNETİM SİSTEMİ</span></div><h2>{{ $mode==='login'?'Hesabınıza giriş yapın':($mode==='forgot'?'Parolanızı yenileyin':'Yeni parolanızı belirleyin') }}</h2><p class="muted">{{ $mode==='login'?'Kurumsal hesabınız ve size tanımlanan görevlerle devam edin.':'Parola işlemleri kurumsal e-posta servisini kullanır.' }}</p>
+<main id="main" class="auth-shell">
+<section class="auth-card"><div class="auth-card-heading"><span class="small-mark">MÜE</span><span class="eyebrow">3+1 YÖNETİM SİSTEMİ</span></div><h1>{{ $mode==='login'?'Hesabınıza giriş yapın':($mode==='forgot'?'Parolanızı yenileyin':'Yeni parolanızı belirleyin') }}</h1><p class="muted">{{ $mode==='login'?'Kurumsal hesabınız ve size tanımlanan görevlerle devam edin.':'Parola işlemleri kurumsal e-posta servisini kullanır.' }}</p>
 @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger" role="alert">@foreach($errors->all() as $error)<p class="mb-1">{{ $error }}</p>@endforeach</div>@endif
 <form action="{{ $mode==='login'?'/giris':($mode==='forgot'?'/parolami-unuttum':'/parola-yenile') }}" method="post">@csrf
