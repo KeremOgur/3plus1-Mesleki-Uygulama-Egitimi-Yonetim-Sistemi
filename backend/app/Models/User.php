@@ -12,7 +12,13 @@ class User extends Authenticatable
 {
     use \Laravel\Sanctum\HasApiTokens;
     public function allowedEnvironment(): bool
-    { return !str_starts_with($this->external_subject??'','mue-demo:') || app()->environment('local','testing'); }
+    {
+        if (app()->environment('presentation')) {
+            return config('app.url') === 'https://mueproject.onrender.com'
+                && str_starts_with($this->external_subject ?? '', 'mue-demo:sim11:');
+        }
+        return !str_starts_with($this->external_subject??'','mue-demo:') || app()->environment('local','testing');
+    }
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 

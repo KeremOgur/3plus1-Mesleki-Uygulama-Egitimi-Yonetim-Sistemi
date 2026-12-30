@@ -23,7 +23,7 @@ class PortalController extends Controller
             $spec['actions']=[];foreach($spec['states'] as $state=>$targets)foreach($targets as $target){$rule=app(Workflow::class)->rulesFor($name,$target);if(in_array($a->role,$rule['roles']))$spec['actions'][$state][$target]=['decision'=>$rule['decision']];}
             $resources[$name]=$spec;
         }
-        $boot=['page'=>$page,'record'=>$record,'assignment'=>$a,'user'=>$r->user()->only('id','name','email'),'resources'=>$resources,'ui'=>config('portal'),'forms'=>config('forms'),'demo'=>app()->environment('local') && str_starts_with($r->user()->external_subject??'','mue-demo:')];
+        $boot=['page'=>$page,'record'=>$record,'assignment'=>$a,'user'=>$r->user()->only('id','name','email'),'resources'=>$resources,'ui'=>config('portal'),'forms'=>config('forms'),'demo'=>app()->environment('local','presentation') && str_starts_with($r->user()->external_subject??'','mue-demo:')];
         return view('portal.page',['boot'=>$boot,'assignment'=>$a,'page'=>$page,'resources'=>$resources]);
     }
     public function users(Request $r)
