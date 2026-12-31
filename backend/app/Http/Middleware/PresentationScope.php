@@ -17,8 +17,13 @@ class PresentationScope
                     'placements','weekly_reports','report_outcomes','adviser_assignments',
                     'trainer_assignments','insurance_records','ohs_records','declarations',
                     'learning_plans','plan_outcomes','weekly_plan_tasks','attendance',
+                    'inspections','self_assessments','presentations','rubric_versions','rubric_evaluations',
+                    'success_results','portfolio_evidence','training_file_deliveries','program_outputs',
+                    'learning_outcomes','risk_plans','risk_items','matching_policies','offers','companies',
+                    'company_sites','company_assessments','trainer_qualifications','protocols','protocol_scopes',
+                    'change_control',
                 ];
-                if (!preg_match('~^portal-api/v1/(applications/|matching-runs(?:/|$)|placements/|publications$|notifications/)~', $request->path())
+                if (!preg_match('~^portal-api/v1/(students/[^/]+/confirm-profile$|applications/|matching-runs(?:/|$)|placements/|publications$|notifications/)~', $request->path())
                     && !($request->is('portal-api/v1/resources/*') && in_array($request->segment(4), $allowed, true))) {
                     abort(403, 'Sunum ortamında bu işlem kapalıdır.');
                 }

@@ -5,7 +5,7 @@ use App\Http\Controllers\{PortalAuthController,PortalController};
 
 Route::get('/',fn()=>redirect(auth()->check()?'/panel':'/giris'));
 Route::get('/giris',[PortalAuthController::class,'loginForm'])->name('login');
-Route::post('/giris',[PortalAuthController::class,'login'])->middleware('throttle:10,1');
+Route::post('/giris',[PortalAuthController::class,'login'])->middleware('throttle:portal-login');
 Route::get('/parolami-unuttum',[PortalAuthController::class,'forgotForm']);
 Route::post('/parolami-unuttum',[PortalAuthController::class,'forgot'])->middleware('throttle:3,1');
 Route::get('/parola-yenile/{token}',[PortalAuthController::class,'resetForm'])->name('password.reset');

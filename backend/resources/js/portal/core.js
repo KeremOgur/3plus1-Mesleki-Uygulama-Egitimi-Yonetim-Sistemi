@@ -23,9 +23,10 @@ export function recordName(t,r){return r._name||r.legal_name||r.original_name||r
 export async function displayName(t,r){if(r._name||r.name||r.legal_name)return recordName(t,r);if(t==='offers')r._name=(await referenceName('companies',r.company_id))+' · '+(await referenceName('company_sites',r.site_id));if(t==='placements'){try{const s=await api('placements/'+r.id+'/student-summary');r._name=s.name+' · '+s.student_no+' · '+date(r.starts_on);refs.set('students:'+r.student_id,{id:r.student_id,_name:s.name+' · '+s.student_no,student_no:s.student_no});}catch{}}if(t==='applications'&&r.student_id)r._name=(await referenceName('students',r.student_id))+' · '+(await referenceName('academic_terms',r.term_id));return recordName(t,r);}
 const refs=new Map();
 let userReferences=null;
-export async function referenceItems(t,query='',cursor=null){
+export async function referenceItems(t,query='',cursor=null,field=null){
  let path=t==='users'?'reference-users':t==='applications'&&B.assignment.role==='isletme_yetkilisi'?'interview-candidates':`resources/${t}?limit=100`;
- if(query&&t==='users'&&B.assignment.role==='mudur'&&query.includes('@')){path+='?email='+encodeURIComponent(query);query='';}if(query)path+=(path.includes('?')?'&':'?')+'q='+encodeURIComponent(query);
+ if(t==='users'&&field==='commission_member_id')path+='?purpose=presentation-commission';
+ if(query&&t==='users'&&B.assignment.role==='mudur'&&query.includes('@')){path+=(path.includes('?')?'&':'?')+'email='+encodeURIComponent(query);query='';}if(query)path+=(path.includes('?')?'&':'?')+'q='+encodeURIComponent(query);
  if(cursor)path+=(path.includes('?')?'&':'?')+'cursor='+encodeURIComponent(cursor);
  const result=await api(path);for(const r of result.items||[])refs.set(t+':'+r.id,r);if(['offers','placements','applications'].includes(t))for(const r of result.items||[])await displayName(t,r);return result;
 }

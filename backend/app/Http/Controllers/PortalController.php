@@ -29,6 +29,15 @@ class PortalController extends Controller
     public function users(Request $r)
     {
         $a=$r->attributes->get('portal_assignment');$q=User::query();
+        if ($r->query('purpose') === 'presentation-commission' && in_array($a->role, ['akademik_danisman','bolum_komisyon'], true)) {
+            $members = Records::query('role_assignments')->where('institution_id',$a->institution_id)
+                ->whereIn('role',['bolum_komisyon','mue_komisyon'])->where('state','aktif')
+                ->where('valid_from','<=',now())->where(fn($query)=>$query->whereNull('valid_until')->orWhere('valid_until','>=',now()));
+            if ($a->program_id) $members->where(fn($query)=>$query->whereNull('program_id')->orWhere('program_id',$a->program_id));
+            $q->where('active',true)->whereIn('id',$members->select('user_id'));
+            if ($r->filled('q')) $q->where('name','ilike','%'.mb_substr($r->q,0,80).'%');
+            return ['items'=>$q->orderBy('name')->limit(100)->get(['id','name'])];
+        }
         if(in_array($a->role,['ogrenci','akademik_danisman','egitici']))return ['items'=>[$r->user()->only('id','name','email','active')]];
         if($a->role!=='sistem_yoneticisi') {
             $q->where('active',true);

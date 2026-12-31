@@ -27,9 +27,9 @@ class ResourceController extends Controller
         foreach(['program_id','term_id','company_id','student_id','placement_id'] as $field) if($request->filled($field)) $q->where($field,$request->input($field));
         foreach($spec['fields'] as $field=>$definition)if($definition['ref'] && $request->filled($field))$q->where($field,$request->input($field));
         if($a->program_id && $resource==='programs') $q->where('id',$a->program_id);
-        elseif($a->program_id && !in_array($resource,['institutions','departments','academic_terms','companies','company_sites','protocols','trainer_qualifications'])) $q->where('program_id',$a->program_id);
+        elseif($a->program_id && !in_array($resource,['institutions','departments','academic_terms','companies','company_sites','protocols','trainer_qualifications','documents','risk_plans','risk_items'])) $q->where('program_id',$a->program_id);
         if($a->company_id && $resource==='companies')$q->where('id',$a->company_id);
-        elseif($a->company_id && !in_array($resource,['institutions','departments','programs','academic_terms','program_outputs','learning_outcomes','rubric_versions','term_programs','financial_policies'])) $q->where('company_id',$a->company_id);
+        elseif($a->company_id && !in_array($resource,['institutions','departments','programs','academic_terms','program_outputs','learning_outcomes','rubric_versions','term_programs','financial_policies','documents'])) $q->where('company_id',$a->company_id);
         $items=[]; $limit=min(100,max(1,(int)$request->input('limit',25))); $cursor=$request->input('cursor');
         // For these records the MYO policy is exactly institution + optional program;
         // paginate/count in SQL instead of materializing every authorized record.
