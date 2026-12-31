@@ -11,8 +11,24 @@ class InputRules
         $spec=config("domain.$type"); abort_unless($spec,404,'Kayıt türü bulunamadı.'); $rules=[];
         if($type==='matching_policies') $input+=['preference_weight'=>0.75,'transport_weight'=>0.25];
         foreach ($spec['fields'] as $key=>$f) $rules[$key]=$f['rules'];
+        if ($type==='interviews' && ($input['result']??null)==='ret') {
+            foreach (['reason_code','reason'] as $key) $rules[$key]='required|'.$rules[$key];
+        }
         $contexts=['institution_id','program_id','term_id','company_id','student_id','placement_id'];
         foreach ($contexts as $c) $rules[$c]='nullable|uuid';
+        if ($type==='online_records') {
+            $placement=Records::get('placements',$existing?->placement_id ?? ($input['placement_id']??''));
+            Gate::authorize('record-view',$placement);
+            $decision=$placement->online_decision_id ? Records::get('decisions',$placement->online_decision_id) : null;
+            if (!$decision || $decision->stage!=='mue' || $decision->outcome!=='onay'
+                || $decision->target_type!=='placements' || $decision->target_id!==$placement->id
+                || !app(Eligibility::class)->cleanDocument($decision->document_id)
+                || (isset($input['decision_id']) && $input['decision_id']!==$decision->id)) {
+                throw new DomainError('IZIN_KARARI','Bu yerleştirme için geçerli MÜE komisyonu izni gerekli.',422);
+            }
+            $input['decision_id']=$decision->id;
+            unset($spec['fields']['decision_id']);
+        }
         $input=Validator::make($input,$rules)->validate();
         $context=$existing ? Records::scope($existing) : array_filter(array_intersect_key($input,array_flip($contexts)),fn($v)=>$v!==null);
         foreach ($spec['fields'] as $key=>$f) {

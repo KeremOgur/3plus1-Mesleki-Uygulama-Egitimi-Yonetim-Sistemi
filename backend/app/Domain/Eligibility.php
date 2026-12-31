@@ -12,7 +12,7 @@ class Eligibility
         $p=Records::get('protocols',$o->protocol_id); $a=Records::get('company_assessments',$o->assessment_id);
         $trainer=Records::get('trainer_qualifications',$o->trainer_id);
         if ($c->state!=='aktif') $why[]='İşletme aktif değil.';
-        $performance=Records::query('company_performance')->where('site_id',$s->id)->where('state','onaylandi')->latest()->first();
+        $performance=Records::query('company_performance')->where('site_id',$s->id)->where('state','onaylandi')->latest()->orderByDesc('id')->first();
         if($performance && ($performance->authorization_years===0 || $performance->authorization_until<$t->ends_on))$why[]='İşletmenin yeniden yetkilendirmesi eğitim aralığını kapsamıyor.';
         if (!in_array($o->state,['onaylandi','ilan_edildi'])) $why[]='Teklif onaylı değil.';
         if ($p->state!=='aktif' || $p->valid_from>$t->starts_on || $p->valid_until<$t->ends_on) $why[]='Protokol eğitim aralığını kapsamıyor.';

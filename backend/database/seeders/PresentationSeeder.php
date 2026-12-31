@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\{DB, Storage, Validator};
 
 class PresentationSeeder extends Seeder
 {
+    use PresentationAnnexes;
+
     public const PROGRAMS = [
         'bilgisayar' => ['department' => 'DEMO Bilişim Bölümü', 'program' => 'DEMO Bilgisayar Programcılığı', 'company' => 'DEMO Fırat Yazılım Atölyesi', 'sites' => ['Yazılım Geliştirme', 'Ağ ve Sistem', 'Teknik Servis']],
     ];
@@ -168,6 +170,7 @@ class PresentationSeeder extends Seeder
                     $key = pathinfo($doc->object_key, PATHINFO_FILENAME);
                     $this->document(Records::scope($doc), $doc->target_type, $doc->target_id, $key);
                 }
+                $this->annexes();
                 return;
             }
             $people=json_decode(file_get_contents(__DIR__.'/roller.json'),true);
@@ -283,6 +286,7 @@ class PresentationSeeder extends Seeder
             }
             Records::create('adviser_assignments',$studentScope+['user_id'=>$users['akademik_danisman']->id,'valid_from'=>$term->starts_on,'valid_until'=>$term->ends_on,'state'=>'aktif']);
             $this->educationExample($term, $offer, $student, $users, $boardDoc, $practiceStart);
+            $this->annexes();
             echo 'Hesaplar '.User::count().' Roller '.Records::query('role_assignments')->count().' Basvurular '.Records::query('applications')->count();
         });
     }

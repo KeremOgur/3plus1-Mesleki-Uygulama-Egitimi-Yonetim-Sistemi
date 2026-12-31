@@ -18,7 +18,7 @@ class PortalController extends Controller
         $record=null;if($id){$record=Records::get($page,$id);Gate::authorize('record-view',$record);abort_unless(app(ResourceController::class)->visible($a->role,$record),404);$record=app(ResourceController::class)->present($a->role,$record);}
         $resources=[];foreach(config('domain') as $name=>$spec)if(in_array($a->role,array_unique(array_merge($spec['read'],$spec['write'])))) {
             $spec['readable']=in_array($a->role,$spec['read']);
-            $spec['can_upload']=$name==='documents' && in_array($a->role,$spec['write']);
+            $spec['can_upload']=$name==='documents' && !app()->environment('presentation') && in_array($a->role,$spec['write']);
             $spec['writable']=in_array($a->role,$spec['write'])&&!in_array($name,ResourceController::INTERNAL);
             $spec['actions']=[];foreach($spec['states'] as $state=>$targets)foreach($targets as $target){$rule=app(Workflow::class)->rulesFor($name,$target);if(in_array($a->role,$rule['roles']))$spec['actions'][$state][$target]=['decision'=>$rule['decision']];}
             $resources[$name]=$spec;
@@ -82,7 +82,7 @@ class PortalController extends Controller
     public function overview(Request $r)
     {
         $page=app(ResourceController::class)->index($r->merge(['limit'=>20]),'placements');$items=[];
-        foreach($page['items'] as $row){$p=Records::get('placements',$row['id']);$t=Records::get('academic_terms',$p->term_id);$s=Records::get('students',$p->student_id);$items[]=['id'=>$p->id,'student_name'=>User::findOrFail($s->user_id)->name,'student_no'=>$s->student_no,'state'=>$p->state,'starts_on'=>$p->starts_on,'ends_on'=>$p->ends_on,'attendance'=>app(\App\Domain\Education::class)->attendanceSummary($p),'monitoring'=>app(\App\Domain\Education::class)->monitoring($p),'readiness'=>app(\App\Domain\Eligibility::class)->ready($p),'plan_deadline'=>app(\App\Domain\BusinessCalendar::class)->deadline($p->starts_on,10,$t)->toISOString(),'file_deadline'=>app(\App\Domain\BusinessCalendar::class)->deadline($p->ends_on,10,$t)->toISOString()];}
+        foreach($page['items'] as $row){$p=Records::get('placements',$row['id']);$t=Records::get('academic_terms',$p->term_id);$s=Records::get('students',$p->student_id);$items[]=['id'=>$p->id,'term_code'=>$t->code,'student_name'=>User::findOrFail($s->user_id)->name,'student_no'=>$s->student_no,'state'=>$p->state,'starts_on'=>$p->starts_on,'ends_on'=>$p->ends_on,'attendance'=>app(\App\Domain\Education::class)->attendanceSummary($p),'monitoring'=>app(\App\Domain\Education::class)->monitoring($p),'readiness'=>app(\App\Domain\Eligibility::class)->ready($p),'plan_deadline'=>app(\App\Domain\BusinessCalendar::class)->deadline($p->starts_on,10,$t)->toISOString(),'file_deadline'=>app(\App\Domain\BusinessCalendar::class)->deadline($p->ends_on,10,$t)->toISOString()];}
         return array_merge($page,['items'=>$items]);
     }
 }

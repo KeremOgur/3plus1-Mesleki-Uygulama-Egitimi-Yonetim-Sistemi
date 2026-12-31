@@ -31,10 +31,13 @@ $app->make("db")->connection()->statement("CREATE OR REPLACE FUNCTION mue_sunum1
 '
 php artisan db:seed --class=PresentationSeeder --force --no-interaction
 unset PRESENTATION_VERIFIER
+php artisan config:cache
+php artisan schedule:work &
+scheduler=$!
 php artisan queue:work --sleep=3 --timeout=150 --tries=2 &
 worker=$!
 php artisan serve --host=0.0.0.0 --port="${PORT:-10000}" --no-reload &
 web=$!
-trap 'kill "$worker" "$web" 2>/dev/null || true; exit 0' TERM INT
-while kill -0 "$worker" && kill -0 "$web"; do sleep 5; done
+trap 'kill "$scheduler" "$worker" "$web" 2>/dev/null || true; exit 0' TERM INT
+while kill -0 "$scheduler" && kill -0 "$worker" && kill -0 "$web"; do sleep 5; done
 exit 1
